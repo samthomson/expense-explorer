@@ -32,6 +32,7 @@ interface IAppProps {
 	endDate: moment.Moment 
 	filter: Filter | null
 	oSummary: Summary | null
+	bSummaryFailed: boolean
 	sScope: SharedTypes.Scope
 	changeMonth: (bBackwards: boolean) => void
 	changeScope: (sScope: string) => void
@@ -40,7 +41,7 @@ interface IAppProps {
 	setFilter: (oSummary: Filter | null) => void
 }
 
-const App: React.StatelessComponent<IAppProps> = ({initialDate, endDate, filter, oSummary, sScope, nYearlyBudget, changeMonth, changeScope, getSummary, setBudget, setFilter}) => {
+const App: React.StatelessComponent<IAppProps> = ({initialDate, endDate, filter, oSummary, bSummaryFailed, sScope, nYearlyBudget, changeMonth, changeScope, getSummary, setBudget, setFilter}) => {
 	
 	
 	
@@ -73,8 +74,36 @@ const App: React.StatelessComponent<IAppProps> = ({initialDate, endDate, filter,
 
 	
 
+	// always shown, so the scope/date controls stay usable while loading or after a failed request
+	const header = (
+		<div className="ui grid">
+			<div className="three column row">
+				<div className="column">
+					<ScopeInput scope={sScope} changeScope={(newScope: SharedTypes.Scope) => eChangeScope(newScope)} />
+					{sScope === 'custom' && <DateEntry />}
+				</div>
+				<div className="column centered-text">
+					<ScopedTitle initialDate={initialDate} endDate={endDate} sScope={sScope} filter={filter} removeFilter={() => eRemoveFilter()} />
+				</div>
+				<div className="column">
+					{sScope !== 'custom' && <ScopeNavigation navigate={eChangeMonth} />}
+				</div>
+			</div>
+		</div>
+	)
+
 	if (!oSummary) {
-		return (<React.Fragment>...no data.. (loading?)</React.Fragment>)
+		const sStatusMessage = bSummaryFailed
+			? 'failed to load expenses - is the server running? (docker compose logs server)'
+			: 'loading...'
+		return (
+			<div className="App ui container">
+				<h1>expense explorer</h1>
+				{header}
+				<br />
+				<h2 className="centered-text">{sStatusMessage}</h2>
+			</div>
+		)
 	}
 
 	const {
@@ -88,21 +117,7 @@ const App: React.StatelessComponent<IAppProps> = ({initialDate, endDate, filter,
 	return (
 		<div className="App ui container">
 			<h1>expense explorer</h1>
-			<div className="ui grid">
-				<div className="three column row">
-					<div className="column">
-						<ScopeInput scope={sScope} changeScope={(newScope: SharedTypes.Scope) => eChangeScope(newScope)} />
-						{sScope === 'custom' && <DateEntry />}
-					</div>
-					<div className="column centered-text">
-						<ScopedTitle initialDate={initialDate} endDate={endDate} sScope={sScope} filter={filter} removeFilter={() => eRemoveFilter()} />
-						
-					</div>
-					<div className="column">
-						<ScopeNavigation navigate={eChangeMonth}  />						
-					</div>
-				</div>
-			</div>
+			{header}
 
 			{/* render expenses for current date */}
 			{!!totalExpenditure && totalExpenditure > 0 && spendingOverTime && spendingByCategory && spendingBySubcategory && expenses && oSummary.averagePerUnit && (
@@ -146,11 +161,12 @@ const App: React.StatelessComponent<IAppProps> = ({initialDate, endDate, filter,
 }
 
 const mapStateToProps = (state: Store.App) => {
-	const { initialDate, endDate, filter, oSummary, sScope, nYearlyBudget } = state
+	const { initialDate, endDate, filter, oSummary, bSummaryFailed, sScope, nYearlyBudget } = state
 	return {
 		initialDate,
 		filter,
 		oSummary,
+		bSummaryFailed,
 		sScope,
 		nYearlyBudget,
 		endDate

@@ -124,7 +124,7 @@ const SpendingOverTime: React.StatelessComponent<IProps> = ({
 				height="300"
 				// redraw avoids a react-chartjs v1 crash when the incoming data
 				// has more datasets than the live chart (e.g. projection appears)
-				redraw
+				redraw={true}
 			/>
 		</div>
 	)

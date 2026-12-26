@@ -93,7 +93,7 @@ function* getSummary() {
 
 	} catch (e) {
 		console.log('error getting summary? ', e.message)
-		put(getSummaryFailed())
+		yield put(getSummaryFailed())
 		// yield put({type: "USER_FETCH_FAILED", message: e.message});
 	}
 }

@@ -38,7 +38,6 @@ const main = async () => {
 
 	const client = new ElasticClient({ node: 'http://elasticsearch:9200' })
 	const indexName = String(process.env.ELASTIC_INDEX)
-	const elasticDocumentType = String(process.env.ELASTIC_TYPE)
 
 	//
 	// put mapping

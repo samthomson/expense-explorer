@@ -18,14 +18,18 @@ const DateEntry: React.StatelessComponent<IProps> = ({
 	setDates
 }) => {
 
-	const CLIENT_DATE_FORMAT = 'DD/MM/Y'
+	const CLIENT_DATE_FORMAT = 'DD/MM/YYYY'
 
 	const [firstDate, setFirstDate] = React.useState(initialDate.format(CLIENT_DATE_FORMAT))
 	const [secondDate, setSecondDate] = React.useState(endDate.format(CLIENT_DATE_FORMAT))
 
+	// strict parsing: only well-formed DD/MM/YYYY dates, start on or before end, can be submitted
+	const oStartDate = moment(firstDate, CLIENT_DATE_FORMAT, true)
+	const oEndDate = moment(secondDate, CLIENT_DATE_FORMAT, true)
+	const bValid = oStartDate.isValid() && oEndDate.isValid() && !oStartDate.isAfter(oEndDate)
+
 	const updateDates = () => {
-		// todo: validate dates?
-		setDates(moment(firstDate, CLIENT_DATE_FORMAT), moment(secondDate, CLIENT_DATE_FORMAT))
+		setDates(oStartDate, oEndDate)
 		getSummary()
 	}
 
@@ -33,7 +37,8 @@ const DateEntry: React.StatelessComponent<IProps> = ({
 		<React.Fragment>
 			<input type="text" value={firstDate} onChange={e => setFirstDate(e.currentTarget.value)} />
 			<input type="text" value={secondDate} onChange={e => setSecondDate(e.currentTarget.value)} />
-			<button type="submit" onClick={updateDates}>update</button>
+			<button type="submit" onClick={updateDates} disabled={!bValid}>update</button>
+			{!bValid && <span> dates as DD/MM/YYYY, start on or before end</span>}
 		</React.Fragment>
 	)
 }

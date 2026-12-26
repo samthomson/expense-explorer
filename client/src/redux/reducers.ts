@@ -6,6 +6,7 @@ const initialState: Store.App = {
 	initialDate: moment(),
 	endDate: moment().add(1, 'days'),
 	oSummary: null,
+	bSummaryFailed: false,
 	filter: null,
 	sScope: 'month',
 	nYearlyBudget: undefined,
@@ -21,6 +22,7 @@ export function appReducers(
 				...state,
 				initialDate: action.initialDate,
 				endDate: action.endDate,
+				oSummary: null,
 			}
 		case ActionType.SET_BUDGET:
 			return {
@@ -37,7 +39,8 @@ export function appReducers(
 			const { initialDate, sScope } = state
 
 			let oDate = initialDate.clone()
-			const sOffsetUnit = sScope === 'month' ? 'months' : 'years'
+			// custom ranges are edited via the date inputs, not navigated
+			const sOffsetUnit = sScope === 'year' ? 'years' : 'months'
 
 			oDate = bBackwards
 				? oDate.subtract(1, sOffsetUnit)
@@ -51,12 +54,26 @@ export function appReducers(
 		case ActionType.CHANGE_SCOPE:
 			return {
 				...state,
-				sScope: action.sScope
+				sScope: action.sScope,
+				oSummary: action.oSummary,
+			}
+		case ActionType.GET_SUMMARY:
+			// a new request clears any previous failure
+			return {
+				...state,
+				bSummaryFailed: false,
 			}
 		case ActionType.GET_SUMMARY_SUCCEEDED:
 			return {
 				...state,
 				oSummary: action.oSummary,
+				bSummaryFailed: false,
+			}
+		case ActionType.GET_SUMMARY_FAILED:
+			return {
+				...state,
+				oSummary: null,
+				bSummaryFailed: true,
 			}
 	}
 

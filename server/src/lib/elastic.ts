@@ -68,7 +68,7 @@ const buildElasticQuery = ({ lowerDateRange, upperDateRange, filter, scope }: Se
 				time_spending_breakdown: {
 					date_histogram: {
 						field: 'Date',
-						interval: sAggregationScopePeriod,
+						calendar_interval: sAggregationScopePeriod,
 					},
 					aggs: {
 						unit_total: { sum: { field: 'Amount' } },

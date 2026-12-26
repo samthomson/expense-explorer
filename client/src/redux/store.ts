@@ -7,6 +7,7 @@ export namespace Store {
 		initialDate: moment.Moment
 		endDate: moment.Moment
 		oSummary: SharedTypes.Summary | null
+		bSummaryFailed: boolean
 		filter: SharedTypes.Filter | null
 		sScope: SharedTypes.Scope // month / year / custom
 		nYearlyBudget?: number
