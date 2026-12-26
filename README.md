@@ -28,7 +28,7 @@ Stack:
 ## data import
 
 - update the env var `DROPBOX_DIR` to contain your own export folder
-	- import script assumes all CSVs in that folder are named like `ix_20190417.csv`
+	- import script reads all CSVs in that folder (one per year, e.g. `ix_2026.csv`, re-exports overwrite)
 - run `docker-compose run --rm server yarn run import` to read in expenses
 	- or just `bash ./sai.sh` to start the containers *and* run the importer
 

@@ -8,47 +8,27 @@ import { ICSVExpenseRow, Expense, IElasticExpenseDocument } from './../src/decla
 const main = async () => {
 	console.log('\nimporter script\n')
 
-	// get path of file to import
+	// get path of dir to import
 	const importDir = path.resolve(path.dirname(__filename), 'data')
-	// find CSVs in specified data dir
+	// exports are one csv per year (re-exports overwrite the same file): import them all
 	const filesPaths: string[] = fs.readdirSync(importDir).filter(sPath => sPath.endsWith('.csv'))
 
 	if (filesPaths.length < 1) {
-		console.log('no data files to import')
-		return
+		throw new Error(`no csv files found in ${importDir}`)
 	}
 	console.log(`found ${filesPaths.length} csv files`)
-	const filePathDatesAsNumbers: number[] = filesPaths.map(
-		sPath => Number(
-			sPath
-				.replace('.csv', '')
-				.replace('ix_', '')
-		)
-	)
-	const sortedDates = filePathDatesAsNumbers.sort((a, b) => b - a) // Sort descending
-	
+
 	let results: IElasticExpenseDocument[] = []
-	let importFilePath: string | null = null
-	
-	// Try files from newest to oldest until one works
-	for (const date of sortedDates) {
-		const importFileName = `ix_${date}.csv`
-		importFilePath = path.resolve(importDir, importFileName)
-		console.log(`trying to import from ${importFileName}`)
-		
-		try {
-			results = await readInFile(importFilePath)
-			console.log(`successfully imported from ${importFileName}`)
-			break
-		} catch (err) {
-			console.log(`failed to read ${importFileName}, trying next file...`)
-			if (date === sortedDates[sortedDates.length - 1]) {
-				// Last file failed, exit with error
-				console.error('All files failed to read:', err)
-				process.exit(1)
-			}
-		}
+
+	for (const sPath of filesPaths) {
+		console.log(`reading ${sPath}`)
+		results = results.concat(await readInFile(path.resolve(importDir, sPath)))
 	}
+
+	// overlapping yearly exports can repeat expenses - dedupe by ID
+	const resultsById = new Map<string, IElasticExpenseDocument>()
+	results.forEach(expense => resultsById.set(String(expense.ID), expense))
+	results = Array.from(resultsById.values())
 
 	console.log(`${results.length} expenses read from csv`)
 
