@@ -260,7 +260,6 @@ const spendingOverTime = ({ scope, queriedDate, endDate, spendingOverTimeBucket,
 			prospectiveBudgetForForecast = budgetRemaining / daysRemaining
 		}
 	}
-	// todo: what about custom?
 
 	// for each possible time unit, see if we have matching data - or return zeros (missing dates)
 	// go through each possible date we could have data for
@@ -281,7 +280,7 @@ const spendingOverTime = ({ scope, queriedDate, endDate, spendingOverTimeBucket,
 						return periodDate.month() + 1 === Number(key)
 					}
 					if (scope === 'custom') {
-						// same as month?
+						// exact date match
 						return bucket.key_as_string === key
 					}
 				},
@@ -300,34 +299,23 @@ const spendingOverTime = ({ scope, queriedDate, endDate, spendingOverTimeBucket,
 		},
 	)
 
-	spendingOverTimeBucket.buckets.map((bucket) => {
-		return {
-			date: bucket.key_as_string,
-			expenseCount: bucket.doc_count,
-			total: bucket.unit_total.value.toFixed(0),
-		}
-	})
-
 	return { spendingOverTime: timeUnitSpending, prospectiveBudgetForForecast }
 }
 
-const spendingProjection = ({ queriedDate, average, scope, spendingOverTimeData }: ServerTypes.ProjectionDataInput) => {
+const spendingProjection = ({ queriedDate, average, scope, spendingOverTimeData }: ServerTypes.ProjectionDataInput): ServerTypes.ProjectionData => {
 
 	const projectedSpendingOverTime = null
 	const projectionForScope = null
 
-	// if month/ye ar mode, check if current date is in the same period 
-
-	// otherwise check it is within the two dates. or don't have this feature for custom?
+	// a projection only makes sense for the period containing today, so custom ranges never get one
+	// (projecting a custom range that contains today is an open question - see the readme todo)
 	const isSamePeriod = scope !== 'custom' && moment(queriedDate).isSame(new Date(), scope)
 
-	// todo: what about custom?
 	if (isSamePeriod) {
 		// current scope
 		// projected 'scope expenditure'
 		const totalUnits: number =
 			scope === 'year' ? 12 : queriedDate.daysInMonth()
-		// result['projectionForScope'] = average * totalUnits
 
 		// projected dated spending
 		const projectedUnits = spendingOverTimeData.map(unit => {
@@ -444,7 +432,8 @@ export const getSummary = async ({
 
 	const spendingOverTimeData = spendingOverTime({ scope, queriedDate, endDate: queriedEndDate, spendingOverTimeBucket: aggDump.time_spending_breakdown, totalExpenditure, budget })
 	const unitCount = numberOfUnits(aggDump.time_spending_breakdown, scope)
-	const average = (totalExpenditure / unitCount)
+	// no units means no expenses in the period: keep the average a finite number
+	const average = unitCount > 0 ? totalExpenditure / unitCount : 0
 
 	const totalsPerPeriod = spendingOverTimeData.spendingOverTime.map(item => Number(item.total))
 
@@ -464,7 +453,7 @@ export const getSummary = async ({
 		projectedSpendingOverTime: spendingProjectionData.projectedSpendingOverTime,
 		projectionForScope: spendingProjectionData.projectionForScope,
 		// budget
-		prospectiveBudgetForForecast: spendingOverTimeData.prospectiveBudgetForForecast,
+		prospectiveBudgetForForecast: spendingOverTimeData.prospectiveBudgetForForecast ?? null,
 		// stats
 		totalExpenditure,
 		numberOfExpenses: expenseData.numberOfExpenses,

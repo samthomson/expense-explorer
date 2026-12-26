@@ -24,7 +24,6 @@ export type Action =
 	}
 	| {
 		type: ActionType.GET_SUMMARY
-		// initialDate: moment.Moment
 	}
 	| {
 		type: ActionType.GET_SUMMARY_SUCCEEDED
@@ -65,7 +64,6 @@ export const setBudget = (yearlyBudget: number): Action => {
 
 export const getSummary = (): Action => {
 	return {
-		// initialDate,
 		type: ActionType.GET_SUMMARY,
 	}
 }

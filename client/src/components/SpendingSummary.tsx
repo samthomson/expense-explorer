@@ -12,25 +12,22 @@ interface IProps {
 }
 
 const SpendingSummary: React.StatelessComponent<IProps> = ({summary, scope, yearlyBudget, initialDate, setBudget}) => {
-	// todo: defaults of -1 to shut linter up, later types should be updated to be non nullable, that means changing API elastic.ts file
 	const {
-		averagePerUnit = -1,
-		medianPerUnit = -1,
-		modePerUnit = -1,
+		averagePerUnit,
+		medianPerUnit,
+		modePerUnit,
 		numberOfExpenses,
 		projectionForScope,
 		prospectiveBudgetForForecast,
-		totalExpenditure = -1,
+		totalExpenditure,
 	} = summary
 
 	const displayPeriod: string = scope === 'year' ? 'month' : 'day'
 
-	// is the current date within the current month/year. e.g. if current date is may 12th, and it is may 19th. Then it is in the current period (both month and year scope)
-	const inCurrentPeriod: boolean = initialDate.isSame(
-		new Date(),
-		// @ts-ignore
-		scope,
-	)
+	// is the current date within the selected month/year. e.g. if current date is may 12th, and it is may 19th. Then it is in the current period (both month and year scope)
+	// custom ranges never count as the current period, so they get no projection/forecast
+	const inCurrentPeriod: boolean =
+		scope !== 'custom' && initialDate.isSame(new Date(), scope)
 
 	return (
 		<div className="ui grid">

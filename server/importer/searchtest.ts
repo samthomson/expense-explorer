@@ -5,7 +5,6 @@ import * as moment from 'moment'
 export const search = async () => {
 
 	const client = new ElasticClient({ node: 'http://elasticsearch:9200' })
-	const index: string = String(process.env.ELASTIC_INDEX)
 
 	const scope: string = 'month'
 	const queriedDate = moment()
@@ -30,7 +29,7 @@ export const search = async () => {
 				time_spending_breakdown: {
 					date_histogram: {
 						field: "Date",
-						interval: "day"
+						calendar_interval: "day"
 					},
 					aggs: {
 						unit_total: { "sum": { "field": "Amount" } }
@@ -53,11 +52,6 @@ export const search = async () => {
 
 
 	console.log(util.inspect(result, { showHidden: false, depth: null }))
-
-	// console.log(result)
-	// if (result && result.body && result.body.hits && result.body.hits.hits) {
-
-	// }
 }
 
 search()

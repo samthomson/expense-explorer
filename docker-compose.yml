@@ -8,6 +8,8 @@ services:
     volumes:
       - ./client:/client
       - ./shared:/shared
+      # the one prettier config (also used by editors at the repo root)
+      - ./.prettierrc:/.prettierrc:ro
     depends_on:
       - server
 
@@ -27,6 +29,7 @@ services:
       - ./server:/server
       - ./shared:/shared
       - ${DROPBOX_DIR}:/server/importer/data:ro
+      - ./.prettierrc:/.prettierrc:ro
     depends_on:
       elasticsearch:
         condition: service_healthy

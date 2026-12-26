@@ -38,7 +38,7 @@
     "search": "ts-node importer/searchtest.ts",
     "wipe": "ts-node importer/wipe-index.ts",
     "re-index": "yarn run wipe && yarn run import",
-    "old-prettier": "prettier --config=\".prettierrc\" --write \"src/**/*.ts\"",
+    "old-prettier": "prettier --write \"src/**/*.ts\"",
     "test": "NODE_ENV=testing mocha --timeout 30000 -r ts-node/register 'src/**/*.spec.ts' --exit",
     "lint": "eslint 'src/**/*.ts' --quiet --fix"
   }

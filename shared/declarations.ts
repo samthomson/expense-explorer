@@ -1,16 +1,19 @@
+// every field is always returned by the api
 export type Summary = {
-	spendingByCategory?: Category[]
-	spendingBySubcategory?: Category[]
-	spendingOverTime?: TimeUnit[]
-	projectedSpendingOverTime?: TimeUnit[] | null
-	averagePerUnit?: number
-	medianPerUnit?: number
-	modePerUnit?: number
-	projectionForScope?: number | null
-	expenses?: Expense[]
-	totalExpenditure?: number
-	numberOfExpenses?: number
-	prospectiveBudgetForForecast?: number
+	spendingByCategory: Category[]
+	spendingBySubcategory: Category[]
+	spendingOverTime: TimeUnit[]
+	// null unless the queried period contains today
+	projectedSpendingOverTime: TimeUnit[] | null
+	averagePerUnit: number
+	medianPerUnit: number
+	modePerUnit: number
+	projectionForScope: number | null
+	expenses: Expense[]
+	totalExpenditure: number
+	numberOfExpenses: number
+	// null unless a budget is set for the current period
+	prospectiveBudgetForForecast: number | null
 }
 
 export type Expense = {
@@ -90,7 +93,6 @@ export type ElasticSummaryResponse = {
 }
 
 export type Scope = 'month' | 'year' | 'custom'
-export type AggregationScope = 'month' | 'year'
 
 export type GetSummaryInput = {
 	date: string,

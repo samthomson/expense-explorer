@@ -87,27 +87,6 @@ const SpendingOverTime: React.StatelessComponent<IProps> = ({
 			pointHighlightStroke: 'rgba(220,220,220,1)',
 			data: projectionTotals,
 		})
-
-		// console.log(projectionTotals)
-		// and if they have a target adjusted forecast
-		if (summary.prospectiveBudgetForForecast) {
-			// render projection data too
-			// const adjustedProjection = this.props.summary.projectedSpendingOverTime.map(item => this.props.summary.prospectiveBudgetForForecast)
-			// console.log(adjustedProjection)
-			// not working :(
-			// datasets.push(
-			// 	{
-			// 		label: "Adjusted budget",
-			// 		fillColor: "rgba(50,50,50,0.2)",
-			// 		strokeColor: "rgba(50,50,50,1)",
-			// 		pointColor: "rgba(50,50,50,1)",
-			// 		pointStrokeColor: "#fff",
-			// 		pointHighlightFill: "#fff",
-			// 		pointHighlightStroke: "rgba(50,50,50,1)",
-			// 		data: adjustedProjection,
-			// 	}
-			// )
-		}
 	}
 
 	const chartData = {

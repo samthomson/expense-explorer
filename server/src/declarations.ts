@@ -6,7 +6,6 @@ export type Expense = {
 	Date: string //'06/01/2018',
 	ID?: string // '6B1A25B8-5BCD-431A-9190-73F32F91ACC3' }
 	Subcategory: string // 'Fast Food',
-	// Type: string //'N/A',
 	Vendor: string // 'Pad thai',
 }
 
@@ -16,6 +15,7 @@ export interface IElasticExpenseDocument extends Expense {
 	Fullcategory: string
 }
 
+// the csv's Type column (always 'N/A') is deliberately not modelled
 export interface ICSVExpenseRow extends Expense {
 	ID: string // '6B1A25B8-5BCD-431A-9190-73F32F91ACC3' }
 	Amount: string // '-76,55',
@@ -57,15 +57,10 @@ export type SpendingOverTimeData = {
 	prospectiveBudgetForForecast?: number
 }
 
-export type SpendingProjection = {
-	total: number
-	date: string
-	expenseCount: number
-}
-
 export type ProjectionData = {
-	projectionForScope?: number
-	projectedSpendingOverTime?: SpendingProjection[]
+	projectionForScope: number | null
+	projectedSpendingOverTime: TimeUnitSpending[] | null
+	// only set for the period containing today
 	modePerUnit?: number
 	medianPerUnit?: number
 }

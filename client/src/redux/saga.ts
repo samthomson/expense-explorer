@@ -4,7 +4,6 @@ import { InMemoryCache } from 'apollo-cache-inmemory'
 import ApolloClient from 'apollo-client'
 import { createHttpLink } from 'apollo-link-http'
 import gql from 'graphql-tag'
-// import * as moment from 'moment'
 import { ActionType, getSummaryFailed, getSummarySucceded } from './actions'
 import { Store } from './store'
 
@@ -23,7 +22,7 @@ export const getFilter = (state: Store.App) => state.filter
 export const getBudget = (state: Store.App) => state.yearlyBudget
 
 
-// worker Saga: will be fired on USER_FETCH_REQUESTED actions
+// worker saga: fetches the summary for the currently selected dates, scope, filter and budget
 function* getSummary() {
 	const date = yield select(getIDate) 
 	const endDate = yield select(getEndDate) 
@@ -94,7 +93,6 @@ function* getSummary() {
 	} catch (e) {
 		console.log('error getting summary? ', e.message)
 		yield put(getSummaryFailed())
-		// yield put({type: "USER_FETCH_FAILED", message: e.message});
 	}
 }
 

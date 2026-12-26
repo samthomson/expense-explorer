@@ -87,7 +87,7 @@ export class ExpenseTable extends React.Component<IProps, {}> {
 											</a>
 										</td>
 										<td>
-											{this.renderPiciliLink(
+											{this.renderDate(
 												expense.date,
 											)}
 										</td>
@@ -102,17 +102,9 @@ export class ExpenseTable extends React.Component<IProps, {}> {
 		)
 	}
 
-	private renderPiciliLink(date: string) {
-		const targetDate: moment.Moment = moment(date, 'MM/DD/YYYY') // format that went into elastic (raw)
-		const displayDate: string = targetDate.format('ddd Do MMM')
-		const queryValueDate: string = targetDate.format('DD/MM/YYYY')
-		const piciliUrl: string = `https://test-instance.picili.com/1/calendar?filters=[{"type":"calendar","display":"${displayDate}","value":"day:${queryValueDate}"}]`
-
-		return (
-			<a target="_blank" href={piciliUrl}>
-				{displayDate}
-			</a>
-		)
+	private renderDate(date: string) {
+		// format that went into elastic (raw)
+		return moment(date, 'MM/DD/YYYY').format('ddd Do MMM')
 	}
 }
 

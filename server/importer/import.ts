@@ -67,17 +67,7 @@ const main = async () => {
 		console.log('\nerror applying mapping:\n', err.message, '\n\n', err, '\n\n')
 	}
 
-	// try {
-	// 	const fetchedMapping = await client.indices.getMapping()
-	// 	// @ts-ignore
-	// 	let expenseObjectMapping = fetchedMapping.body['expense-explorer-index'].mappings
-	// 	// console.log(expenseObjectMapping)
-	// 	// console.log('\n\initialDate: ', expenseObjectMapping.expense.properties.Date.type, '\n\n')
-	// } catch (err) {
-	// 	console.log('error getting mapping')
-	// }
-
-	// 
+	//
 	// store expenses
 	//
 	// elastic bulk bodies are interleaved action/document rows

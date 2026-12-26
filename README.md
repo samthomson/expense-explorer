@@ -39,8 +39,9 @@ Stack:
 bigger features (maybe later):
 - filterable table of expenses
 - tests..
-- three prettier files could be condensed to one ideally. Need root file for editor, how to map it to each container as read only?
-- loading state while requests are being made
+- make an integration to my photo library, letting me see pictures from the day of an expense
+- chart: "adjusted budget" line (the per-period allowance needed to come in on target)
+- projection + budget forecast for a custom date range that contains today (custom ranges never project at the moment)
 
 ## usecases
 

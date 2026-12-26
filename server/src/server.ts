@@ -8,7 +8,6 @@ const app = express()
 const port = process.env.PORT
 
 const allowCrossDomain = function (req: any, res: any, next: any) {
-	// console.log(req)
 	res.header('Access-Control-Allow-Origin', '*')
 	res.header('Access-Control-Allow-Headers', 'Content-Type,token')
 	next()
