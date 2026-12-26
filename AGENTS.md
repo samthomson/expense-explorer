@@ -1,0 +1,4 @@
+hard rules:
+- responses must be short. a prompt can have 1 or more questions/points. your response must be one sentence for each point/question addressed. for each point/quesiton addressed, first state a one sentence summary of it (this doesn't count as your response). only provide more content/detail if the user explicitly asks for it, then go back to the default one sentence response limit after that question.
+- never git commit/push on the users behalf. you can only run read only git commands, unless the user gives explicit permission. then after that command granted, you go back to these default limited permissions.
+- this project deals with sensitive financial information, yet is an open source repo. as such you must never commit real information. all source/output data must be git ignored, and any sample data added to readme/docs/commentary, must use totally fake data.
