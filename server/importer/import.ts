@@ -52,6 +52,10 @@ const main = async () => {
 
 	console.log(`${results.length} expenses read from csv`)
 
+	if (results.length < 1) {
+		throw new Error('no past expenses parsed from csv - aborting (leaving existing index untouched)')
+	}
+
 	const client = new ElasticClient({ node: 'http://elasticsearch:9200' })
 	const indexName = String(process.env.ELASTIC_INDEX)
 	const elasticDocumentType = String(process.env.ELASTIC_TYPE)
@@ -97,10 +101,10 @@ const main = async () => {
 	// 
 	// store expenses
 	//
-	const elasticBulkInsertDocumentBody: any[] = []
+	// elastic bulk bodies are interleaved action/document rows
+	const elasticBulkInsertDocumentBody: Array<{ index: { _index: string, _id?: string } } | IElasticExpenseDocument> = []
 
-	results.forEach(async (expenseObject) => {
-
+	results.forEach((expenseObject) => {
 		elasticBulkInsertDocumentBody.push({ index: { _index: indexName, _id: expenseObject.ID } })
 		elasticBulkInsertDocumentBody.push({
 			...expenseObject
@@ -111,28 +115,51 @@ const main = async () => {
 		index: indexName,
 		body: elasticBulkInsertDocumentBody
 	})
+
+	// the 5.x client types response bodies loosely, so narrow what we consume
+	const bulkItems: Array<{ index?: { error?: unknown } }> = bulkResponse.items ?? []
+	if (bulkResponse.errors) {
+		const errors = bulkItems
+			.map(item => item.index?.error)
+			.filter((error): error is NonNullable<typeof error> => Boolean(error))
+		throw new Error(`bulk insert reported errors for ${errors.length} documents, e.g. ${JSON.stringify(errors[0])}`)
+	}
+
+	console.log(`imported ${results.length} expenses into ${indexName}`)
 }
 
-main()
+main().catch((err) => {
+	console.error('\nimport failed:\n', err)
+	process.exit(1)
+})
 
 async function readInFile(importFilePath: string) {
 	return new Promise<IElasticExpenseDocument[]>((resolve, reject) => {
 
 		const results: IElasticExpenseDocument[] = []
 
-		const stream = fs.createReadStream(importFilePath)
+		// a UTF-8 BOM breaks the first csv header: it arrives as literally
+		// '"Date"' (BOM + quotes) instead of Date, silently dropping every row
+		fs.createReadStream(importFilePath)
 			.on('error', (err) => {
 				console.error('Error reading file:', err)
 				reject(err)
 			})
-			.pipe(csv())
+			.pipe(csv({
+				mapHeaders: ({ header }) => header.replace(/^\uFEFF/, '').replace(/^"|"$/g, ''),
+			}))
 			.on('data', (data: ICSVExpenseRow) => {
-				// only store past expenses
-				const expenseDate: moment.Moment = moment(data.Date, 'MM/DD/Y')
-				if (expenseDate.isBefore(moment())) {
-					// // convert danish numbers to english numbers
-					// let amount = parseFloat(data.Amount.replace('.', '').replace(',', '.'))
-					let amount = parseFloat(data.Amount.replace(/,/g, ''))
+				// only store past expenses (exports can contain future-dated entries)
+				// csv date formats: old exports MM/DD/YYYY, newer exports YYYY-MM-DD
+				const expenseDate: moment.Moment = moment(data.Date, ['MM/DD/YYYY', 'MM/DD/Y', 'YYYY-MM-DD'])
+				if (expenseDate.isValid() && expenseDate.isBefore(moment())) {
+					// amounts: the last separator is always the decimal one
+					// ("110,4" | "1.234,56" old danish, "-39.30" | "1,234.56" newer)
+					const rawAmount = data.Amount.trim()
+					const decimalSeparatorPosition = Math.max(rawAmount.lastIndexOf(','), rawAmount.lastIndexOf('.'))
+					let amount = parseFloat(
+						rawAmount.replace(/[.,]/g, (separator, position) => (position === decimalSeparatorPosition ? '.' : ''))
+					)
 					amount *= process.env?.EUR_TO_USD ? Number(process.env.EUR_TO_USD) : 1 // convert to dollars or keep as is (euros?)
 					amount *= -1 // make positive
 					// save ID before deleting
@@ -146,6 +173,9 @@ async function readInFile(importFilePath: string) {
 					return results.push({
 						...data,
 						ID: expenseId,
+						// normalise to the MM/DD/YYYY format all consumers expect
+						// (newer exports are YYYY-MM-DD)
+						Date: expenseDate.format('MM/DD/YYYY'),
 						Amount: amount,
 						Fullcategory: data.Category + '_' + data.Subcategory
 					})

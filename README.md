@@ -16,12 +16,10 @@ Stack:
 
 0. [clone repo & cd in]
 1. Make a copy of the environmental variables required by running `cp .env.sample .env` and then fill them all in.
-2. build containers: `docker-compose build`
-3. let each container install its js dependencies: `docker-compose run client yarn && docker-compose run server yarn`
 
 ### run
 
-1. `docker-compose up -d` to start
+1. run `./sai.sh` - builds + starts the containers, imports your data (below) and opens the app
 2. browse to
   - `http://localhost:3400` for the client
   - `http://localhost:3300/graphql` to explore the API
@@ -31,14 +29,8 @@ Stack:
 
 - update the env var `DROPBOX_DIR` to contain your own export folder
 	- import script assumes all CSVs in that folder are named like `ix_20190417.csv`
-- after starting the project (`docker-compose up -d`)
-	- or in dev: `docker-compose up -d elasticsearch dejavu && docker-compose up client server`
-- run `docker-compose run server yarn run import` to read in expenses
-
-
-
-
-Run `bash ./sai.sh` to start the containers *and* run the importer.
+- run `docker-compose run --rm server yarn run import` to read in expenses
+	- or just `bash ./sai.sh` to start the containers *and* run the importer
 
 ## todo
 

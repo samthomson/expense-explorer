@@ -1,13 +1,13 @@
-FROM mhart/alpine-node
+FROM node:14-alpine
 
 WORKDIR /client
 
 EXPOSE 3000
 
-ADD . /client
+COPY package.json yarn.lock ./
 
-RUN yarn --silent
+RUN yarn --silent --frozen-lockfile
 
-# RUN yarn run build
+COPY . .
 
-# CMD yarn run start
+CMD ["yarn", "run", "start"]

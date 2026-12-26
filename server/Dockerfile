@@ -1,15 +1,15 @@
-FROM mhart/alpine-node
+FROM node:14-alpine
 
 WORKDIR /server
 
-EXPOSE 3100
+ENV PORT=3100
 
-ADD . /server
+EXPOSE 3100 9222
 
-RUN yarn --silent
+COPY package.json yarn.lock ./
 
-RUN yarn global add ts-node --silent
+RUN yarn --silent --frozen-lockfile
 
-# RUN yarn build
+COPY . .
 
-# CMD yarn start
+CMD ["yarn", "run", "watch"]
