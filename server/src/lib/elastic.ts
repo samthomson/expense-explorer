@@ -16,14 +16,14 @@ export const getDocument = async (
 		id,
 	}))
 	if (result?.body?._source) {
-		const oExpense = result.body._source
+		const expense = result.body._source
 		return {
-			...oExpense,
-			vendor: oExpense.Vendor,
-			category: oExpense.Category,
-			subcategory: oExpense.Subcategory,
-			amount: oExpense.Amount,
-			date: oExpense.Date,
+			...expense,
+			vendor: expense.Vendor,
+			category: expense.Category,
+			subcategory: expense.Subcategory,
+			amount: expense.Amount,
+			date: expense.Date,
 		}
 	} else {
 		return null
@@ -32,13 +32,13 @@ export const getDocument = async (
 
 const buildElasticQuery = ({ lowerDateRange, upperDateRange, filter, scope }: ServerTypes.BuildElasticQueryInput) => {
 
-	const nSize = 10000
+	const maxResults = 10000
 	// year gets month aggs, month/custom gets days
-	const sAggregationScopePeriod = scope === 'year' ? 'month' : 'day'
+	const aggregationInterval = scope === 'year' ? 'month' : 'day'
 
-	const aMustQueries: unknown[] = []
+	const mustQueries: unknown[] = []
 
-	aMustQueries.push({
+	mustQueries.push({
 		range: {
 			Date: {
 				gte: lowerDateRange,
@@ -50,7 +50,7 @@ const buildElasticQuery = ({ lowerDateRange, upperDateRange, filter, scope }: Se
 
 	// option free text matching
 	if (filter) {
-		aMustQueries.push({
+		mustQueries.push({
 			match: { [filter.term]: filter.match },
 		})
 	}
@@ -60,28 +60,28 @@ const buildElasticQuery = ({ lowerDateRange, upperDateRange, filter, scope }: Se
 		body: {
 			query: {
 				bool: {
-					must: aMustQueries,
+					must: mustQueries,
 				},
 			},
-			size: nSize,
+			size: maxResults,
 			aggs: {
 				time_spending_breakdown: {
 					date_histogram: {
 						field: 'Date',
-						calendar_interval: sAggregationScopePeriod,
+						calendar_interval: aggregationInterval,
 					},
 					aggs: {
 						unit_total: { sum: { field: 'Amount' } },
 					},
 				},
 				category_spending_breakdown: {
-					terms: { field: 'Category', size: nSize },
+					terms: { field: 'Category', size: maxResults },
 					aggs: {
 						unit_total: { sum: { field: 'Amount' } },
 					},
 				},
 				subcategory_spending_breakdown: {
-					terms: { field: 'Fullcategory', size: nSize },
+					terms: { field: 'Fullcategory', size: maxResults },
 					aggs: {
 						unit_total: { sum: { field: 'Amount' } },
 					},
@@ -104,8 +104,8 @@ export const getExpenseDataFromResults = (queryResult: ElasticSummaryResponse): 
 	const { hits } = queryResult.body.hits
 	const expensesToReturn: Expense[] = []
 
-	for (let cMatch = 0; cMatch < hits.length; cMatch++) {
-		expensesToReturn.push(elasticDocumentToObject(hits[cMatch]._source))
+	for (let index = 0; index < hits.length; index++) {
+		expensesToReturn.push(elasticDocumentToObject(hits[index]._source))
 	}
 
 	const totalExpenditure = expensesToReturn.reduce(
@@ -124,8 +124,8 @@ export const getExpenseDataFromResults = (queryResult: ElasticSummaryResponse): 
 
 const categorySpending = (categoryAggregation: SharedTypes.CategorySpendingBreakdown, subCategoryAggregation: SharedTypes.CategorySpendingBreakdown): { categorySpending: SharedTypes.Category[], subcategorySpending: SharedTypes.Category[] } => {
 	const totalExpenditure: number = categoryAggregation.buckets.reduce(
-		(iTotal: number, oBucket) =>
-			iTotal + oBucket.unit_total.value,
+		(total: number, bucket) =>
+			total + bucket.unit_total.value,
 		0,
 	)
 
@@ -151,13 +151,13 @@ const categorySpending = (categoryAggregation: SharedTypes.CategorySpendingBreak
 	// spending by subcategory
 	//
 	const subcategorySpending = subCategoryAggregation.buckets.map(
-		(oSubcategoryBucket) => {
+		(bucket) => {
 			return {
-				category: oSubcategoryBucket.key,
-				expenseCount: oSubcategoryBucket.doc_count,
-				total: oSubcategoryBucket.unit_total.value,
+				category: bucket.key,
+				expenseCount: bucket.doc_count,
+				total: bucket.unit_total.value,
 				percent:
-					(oSubcategoryBucket.unit_total.value /
+					(bucket.unit_total.value /
 						totalExpenditure) *
 					100,
 			}
@@ -174,10 +174,10 @@ const numberOfUnits = (spendingOverTimeBucket: SharedTypes.TimeSpendingBreakdown
 		spendingOverTimeBucket.buckets.length
 
 	if (scope === 'year') {
-		const cDayNumberOfYear: number = moment().dayOfYear()
-		const fDecimalMonthsThroughYear: number =
-			(cDayNumberOfYear / 365) * 12
-		numberOfUnits = fDecimalMonthsThroughYear
+		const dayOfYear: number = moment().dayOfYear()
+		const monthsThroughYear: number =
+			(dayOfYear / 365) * 12
+		numberOfUnits = monthsThroughYear
 	}
 
 	return numberOfUnits
@@ -190,37 +190,37 @@ const numberOfUnits = (spendingOverTimeBucket: SharedTypes.TimeSpendingBreakdown
  */
 const spendingOverTime = ({ scope, queriedDate, endDate, spendingOverTimeBucket, totalExpenditure, budget }: ServerTypes.SpendingOverTimeInput): ServerTypes.SpendingOverTimeData => {
 	// build up empty state objects
-	const oPossibleTimeUnits: PossibleTimeUnits = {}
+	const possibleTimeUnits: PossibleTimeUnits = {}
 	// dates of the month
 	if (scope === 'month') {
 		// get all dates for the month
-		const iNumberOfDays: number = queriedDate.daysInMonth() // get number of days in current month
+		const numberOfDays: number = queriedDate.daysInMonth() // get number of days in current month
 		for (
-			let cUnitCreate = 0;
-			cUnitCreate < iNumberOfDays;
-			cUnitCreate++
+			let index = 0;
+			index < numberOfDays;
+			index++
 		) {
-			oPossibleTimeUnits[cUnitCreate + 1] = {}
+			possibleTimeUnits[index + 1] = {}
 		}
 	}
 	// months of the year
 	if (scope === 'year') {
-		for (let cUnitCreate = 0; cUnitCreate < 12; cUnitCreate++) {
-			oPossibleTimeUnits[cUnitCreate + 1] = {}
+		for (let index = 0; index < 12; index++) {
+			possibleTimeUnits[index + 1] = {}
 		}
 	}
 	// custom
 	if (scope === 'custom' && endDate) {
 		// get all dates for the period
-		const iNumberOfDays: number = endDate.diff(queriedDate, 'days') + 1
+		const numberOfDays: number = endDate.diff(queriedDate, 'days') + 1
 		for (
-			let cUnitCreate = 0;
-			cUnitCreate < iNumberOfDays;
-			cUnitCreate++
+			let index = 0;
+			index < numberOfDays;
+			index++
 		) {
-			const indexDate = queriedDate.clone().add(cUnitCreate, 'days')
+			const indexDate = queriedDate.clone().add(index, 'days')
 			// create key matching date format in elastic docs
-			oPossibleTimeUnits[indexDate.format('MM/DD/Y')] = {}
+			possibleTimeUnits[indexDate.format('MM/DD/Y')] = {}
 		}
 	}
 
@@ -233,14 +233,14 @@ const spendingOverTime = ({ scope, queriedDate, endDate, spendingOverTimeBucket,
 		moment(queriedDate).isSame(new Date(), scope)
 	) {
 		// get exact monthly average
-		const cDayNumberOfYear: number = moment().dayOfYear()
-		const fDecimalMonthsThroughYear: number =
-			(cDayNumberOfYear / 365) * 12
+		const dayOfYear: number = moment().dayOfYear()
+		const monthsThroughYear: number =
+			(dayOfYear / 365) * 12
 
 		if (totalExpenditure && budget) {
 			prospectiveBudgetForForecast =
 				(budget - totalExpenditure) /
-				(12 - fDecimalMonthsThroughYear)
+				(12 - monthsThroughYear)
 		}
 	}
 	if (
@@ -248,15 +248,15 @@ const spendingOverTime = ({ scope, queriedDate, endDate, spendingOverTimeBucket,
 		moment(queriedDate).isSame(new Date(), scope)
 	) {
 		// get exact monthly average
-		const nPresentDateOfCurrentMonth: number = moment().date()
-		const nTotalDaysInCurrentMonth: number = moment().daysInMonth()
+		const dayOfMonth: number = moment().date()
+		const daysInMonth: number = moment().daysInMonth()
 
-		const fDecimalDaysThroughMonth: number =
-			(nPresentDateOfCurrentMonth / nTotalDaysInCurrentMonth) * nTotalDaysInCurrentMonth
+		const daysThroughMonth: number =
+			(dayOfMonth / daysInMonth) * daysInMonth
 
 		if (totalExpenditure && budget) {
 			const budgetRemaining = budget - totalExpenditure
-			const daysRemaining = nTotalDaysInCurrentMonth - fDecimalDaysThroughMonth
+			const daysRemaining = daysInMonth - daysThroughMonth
 			prospectiveBudgetForForecast = budgetRemaining / daysRemaining
 		}
 	}
@@ -264,35 +264,35 @@ const spendingOverTime = ({ scope, queriedDate, endDate, spendingOverTimeBucket,
 
 	// for each possible time unit, see if we have matching data - or return zeros (missing dates)
 	// go through each possible date we could have data for
-	const aTimeUnitSpending = Object.keys(oPossibleTimeUnits).map(
-		(sKey: string) => {
+	const timeUnitSpending = Object.keys(possibleTimeUnits).map(
+		(key: string) => {
 			// find matching data stores for that date
-			const aoMatchingTimePeriods = spendingOverTimeBucket.buckets.filter(
-				(oSpendingSummary) => {
-					const oPeriodDate = moment(
-						oSpendingSummary.key_as_string,
+			const matchingPeriods = spendingOverTimeBucket.buckets.filter(
+				(bucket) => {
+					const periodDate = moment(
+						bucket.key_as_string,
 						'MM/DD/Y',
 					)
 
 					if (scope === 'month') {
-						return oPeriodDate.date() === Number(sKey)
+						return periodDate.date() === Number(key)
 					} 
 					if (scope === 'year') {
-						return oPeriodDate.month() + 1 === Number(sKey)
+						return periodDate.month() + 1 === Number(key)
 					}
 					if (scope === 'custom') {
 						// same as month?
-						return oSpendingSummary.key_as_string === sKey
+						return bucket.key_as_string === key
 					}
 				},
 			)
 
 			return {
-				date: sKey,
-				expenseCount: aoMatchingTimePeriods?.[0]?.doc_count ?? 0,
+				date: key,
+				expenseCount: matchingPeriods?.[0]?.doc_count ?? 0,
 				total:
-					aoMatchingTimePeriods.length > 0
-						? Number(aoMatchingTimePeriods[0].unit_total.value.toFixed(
+					matchingPeriods.length > 0
+						? Number(matchingPeriods[0].unit_total.value.toFixed(
 							0,
 						))
 						: 0,
@@ -300,15 +300,15 @@ const spendingOverTime = ({ scope, queriedDate, endDate, spendingOverTimeBucket,
 		},
 	)
 
-	spendingOverTimeBucket.buckets.map((oBucket) => {
+	spendingOverTimeBucket.buckets.map((bucket) => {
 		return {
-			date: oBucket.key_as_string,
-			expenseCount: oBucket.doc_count,
-			total: oBucket.unit_total.value.toFixed(0),
+			date: bucket.key_as_string,
+			expenseCount: bucket.doc_count,
+			total: bucket.unit_total.value.toFixed(0),
 		}
 	})
 
-	return { spendingOverTime: aTimeUnitSpending, prospectiveBudgetForForecast }
+	return { spendingOverTime: timeUnitSpending, prospectiveBudgetForForecast }
 }
 
 const spendingProjection = ({ queriedDate, average, scope, spendingOverTimeData }: ServerTypes.ProjectionDataInput) => {
@@ -325,43 +325,43 @@ const spendingProjection = ({ queriedDate, average, scope, spendingOverTimeData 
 	if (isSamePeriod) {
 		// current scope
 		// projected 'scope expenditure'
-		const nNumberOfUnits: number =
+		const totalUnits: number =
 			scope === 'year' ? 12 : queriedDate.daysInMonth()
-		// oReturn['projectionForScope'] = average * nNumberOfUnits
+		// result['projectionForScope'] = average * totalUnits
 
 		// projected dated spending
-		const aSpendingProjection = spendingOverTimeData.map(oP => {
+		const projectedUnits = spendingOverTimeData.map(unit => {
 			return {
-				...oP,
+				...unit,
 				total: average || 0,
 			}
 		})
 
 		// projection data is from now until end of period, until now should be real data
-		const nCurrentUnitTime =
+		const currentUnit =
 			scope === 'year' ? moment().month() + 1 : moment().date()
 		// year mode - before current month, so in april, take month jan feb mar
 		// april = 3, so we add one
 		// month mode - before current date, so on 4th, take 1st 2nd 3rd
 		// 18th = 18
-		const aMedianData = []
+		const medianData = []
 		for (
-			let cReplacePeriod = 0;
-			cReplacePeriod < nCurrentUnitTime - 1;
-			cReplacePeriod++
+			let index = 0;
+			index < currentUnit - 1;
+			index++
 		) {
-			aMedianData.push(spendingOverTimeData[cReplacePeriod].total)
-			aSpendingProjection[cReplacePeriod].total =
-				spendingOverTimeData[cReplacePeriod].total
+			medianData.push(spendingOverTimeData[index].total)
+			projectedUnits[index].total =
+				spendingOverTimeData[index].total
 		}
 		// override median data
-		const aMaybeMode = HelperUtil.mode(aMedianData)
+		const maybeMode = HelperUtil.mode(medianData)
 
 		return {
-			medianPerUnit: HelperUtil.median(aMedianData),
-			modePerUnit: aMaybeMode?.[0] ?? 0,
-			projectionForScope: average * nNumberOfUnits,
-			projectedSpendingOverTime: aSpendingProjection
+			medianPerUnit: HelperUtil.median(medianData),
+			modePerUnit: maybeMode?.[0] ?? 0,
+			projectionForScope: average * totalUnits,
+			projectedSpendingOverTime: projectedUnits
 		}
 	}
 
@@ -392,12 +392,12 @@ export const getSummary = async ({
 		upperDateRange = queriedEndDate.format('DD/MM/Y')
 	}
 
-	const oQuery = buildElasticQuery({ filter, lowerDateRange, upperDateRange, scope })
+	const query = buildElasticQuery({ filter, lowerDateRange, upperDateRange, scope })
 
 	let result: ElasticSummaryResponse | null = null
 	
 	try {
-		result = await client.search(oQuery)
+		result = await client.search(query)
 	} catch (err) {
 		// If index doesn't exist yet, return empty data instead of throwing
 		if (err?.meta?.body?.error?.type === 'index_not_found_exception') {
@@ -443,13 +443,13 @@ export const getSummary = async ({
 	const categorySpendingData = categorySpending(aggDump.category_spending_breakdown, aggDump.subcategory_spending_breakdown)
 
 	const spendingOverTimeData = spendingOverTime({ scope, queriedDate, endDate: queriedEndDate, spendingOverTimeBucket: aggDump.time_spending_breakdown, totalExpenditure, budget })
-	const fNumberOfUnits = numberOfUnits(aggDump.time_spending_breakdown, scope)
-	const average = (totalExpenditure / fNumberOfUnits)
+	const unitCount = numberOfUnits(aggDump.time_spending_breakdown, scope)
+	const average = (totalExpenditure / unitCount)
 
-	const totalsPerPeriod = spendingOverTimeData.spendingOverTime.map(oItem => Number(oItem.total))
+	const totalsPerPeriod = spendingOverTimeData.spendingOverTime.map(item => Number(item.total))
 
 	const medianPerUnit = HelperUtil.median(totalsPerPeriod)
-	const aMaybeMode = HelperUtil.mode(totalsPerPeriod)
+	const maybeMode = HelperUtil.mode(totalsPerPeriod)
 
 	const spendingProjectionData = spendingProjection({ spendingOverTimeData: spendingOverTimeData.spendingOverTime, scope, queriedDate, average })
 
@@ -470,19 +470,19 @@ export const getSummary = async ({
 		numberOfExpenses: expenseData.numberOfExpenses,
 		averagePerUnit: Number(average.toFixed(2)),
 		medianPerUnit: spendingProjectionData?.medianPerUnit ?? medianPerUnit,
-		modePerUnit: spendingProjectionData?.modePerUnit ?? (aMaybeMode?.[0] ?? 0),
+		modePerUnit: spendingProjectionData?.modePerUnit ?? (maybeMode?.[0] ?? 0),
 	}
 
 	return returnSummary
 }
 
-const elasticDocumentToObject = (oDocument: IElasticExpenseDocument): Expense => {
+const elasticDocumentToObject = (doc: IElasticExpenseDocument): Expense => {
 	return {
-		...oDocument,
-		vendor: oDocument.Vendor,
-		category: oDocument.Category,
-		subcategory: oDocument.Subcategory,
-		amount: Number(oDocument.Amount.toFixed(2)),
-		date: oDocument.Date,
+		...doc,
+		vendor: doc.Vendor,
+		category: doc.Category,
+		subcategory: doc.Subcategory,
+		amount: Number(doc.Amount.toFixed(2)),
+		date: doc.Date,
 	}
 }

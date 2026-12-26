@@ -4,7 +4,7 @@ import * as React from 'react'
 import NumberDisplay from 'src/components/NumberDisplay'
 
 interface IProps {
-	eSetFilter: (term: string, match: string) => void
+	onSetFilter: (term: string, match: string) => void
 	expenses: Expense[]
 }
 
@@ -31,12 +31,12 @@ export class ExpenseTable extends React.Component<IProps, {}> {
 							</tr>
 						</thead>
 						<tbody>
-							{expenses.map((oSingleExpense, i) => {
+							{expenses.map((expense, i) => {
 								const {
 									category,
 									subcategory,
 									vendor,
-								} = oSingleExpense
+								} = expense
 								return (
 									<tr key={i}>
 										<td>{i + 1}</td>
@@ -44,7 +44,7 @@ export class ExpenseTable extends React.Component<IProps, {}> {
 											$
 											<NumberDisplay
 												value={Number(
-													oSingleExpense.amount.toFixed(
+													expense.amount.toFixed(
 														2,
 													),
 												)}
@@ -53,7 +53,7 @@ export class ExpenseTable extends React.Component<IProps, {}> {
 										<td>
 											<a
 												onClick={() =>
-													this.props.eSetFilter(
+													this.props.onSetFilter(
 														'Vendor',
 														vendor,
 													)
@@ -65,7 +65,7 @@ export class ExpenseTable extends React.Component<IProps, {}> {
 										<td>
 											<a
 												onClick={() =>
-													this.props.eSetFilter(
+													this.props.onSetFilter(
 														'Category',
 														category,
 													)
@@ -77,7 +77,7 @@ export class ExpenseTable extends React.Component<IProps, {}> {
 										<td>
 											<a
 												onClick={() =>
-													this.props.eSetFilter(
+													this.props.onSetFilter(
 														'Subcategory',
 														subcategory,
 													)
@@ -87,8 +87,8 @@ export class ExpenseTable extends React.Component<IProps, {}> {
 											</a>
 										</td>
 										<td>
-											{this.sRenderPiciliLink(
-												oSingleExpense.date,
+											{this.renderPiciliLink(
+												expense.date,
 											)}
 										</td>
 									</tr>
@@ -102,15 +102,15 @@ export class ExpenseTable extends React.Component<IProps, {}> {
 		)
 	}
 
-	private sRenderPiciliLink(sDate: string) {
-		const oTargetDate: moment.Moment = moment(sDate, 'MM/DD/YYYY') // format that went into elastic (raw)
-		const sDisplayDate: string = oTargetDate.format('ddd Do MMM')
-		const sQueryValueDate: string = oTargetDate.format('DD/MM/YYYY')
-		const sPiciliURL: string = `https://test-instance.picili.com/1/calendar?filters=[{"type":"calendar","display":"${sDisplayDate}","value":"day:${sQueryValueDate}"}]`
+	private renderPiciliLink(date: string) {
+		const targetDate: moment.Moment = moment(date, 'MM/DD/YYYY') // format that went into elastic (raw)
+		const displayDate: string = targetDate.format('ddd Do MMM')
+		const queryValueDate: string = targetDate.format('DD/MM/YYYY')
+		const piciliUrl: string = `https://test-instance.picili.com/1/calendar?filters=[{"type":"calendar","display":"${displayDate}","value":"day:${queryValueDate}"}]`
 
 		return (
-			<a target="_blank" href={sPiciliURL}>
-				{sDisplayDate}
+			<a target="_blank" href={piciliUrl}>
+				{displayDate}
 			</a>
 		)
 	}

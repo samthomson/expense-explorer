@@ -7,16 +7,16 @@ interface IProps {
 	initialDate: moment.Moment
 	endDate: moment.Moment
 	filter: SharedTypes.Filter | null
-	sScope: SharedTypes.Scope
+	scope: SharedTypes.Scope
 	removeFilter: () => void
 }
 
-const ScopedTitle: React.StatelessComponent<IProps> = ({filter, initialDate, endDate, sScope, removeFilter}) => {
+const ScopedTitle: React.StatelessComponent<IProps> = ({filter, initialDate, endDate, scope, removeFilter}) => {
 
 	const scopeLabel = (() => {
-		if(sScope === 'month' || sScope === 'year') {
-			const sFormat = sScope === 'month' ? 'MMMM YYYY' : 'Y'
-			return initialDate.format(sFormat)
+		if(scope === 'month' || scope === 'year') {
+			const dateFormat = scope === 'month' ? 'MMMM YYYY' : 'Y'
+			return initialDate.format(dateFormat)
 		} 
 		
 		// assume 'custom'

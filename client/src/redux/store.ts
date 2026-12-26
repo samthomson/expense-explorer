@@ -6,10 +6,10 @@ export namespace Store {
 		// initialDate: number // unix epoch - milliseconds
 		initialDate: moment.Moment
 		endDate: moment.Moment
-		oSummary: SharedTypes.Summary | null
-		bSummaryFailed: boolean
+		summary: SharedTypes.Summary | null
+		summaryFailed: boolean
 		filter: SharedTypes.Filter | null
-		sScope: SharedTypes.Scope // month / year / custom
-		nYearlyBudget?: number
+		scope: SharedTypes.Scope // month / year / custom
+		yearlyBudget?: number
 	}
 }

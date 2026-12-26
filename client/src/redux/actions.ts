@@ -20,7 +20,7 @@ export type Action =
 	}
 	| {
 		type: ActionType.SET_BUDGET
-		nYearlyBudget: number
+		yearlyBudget: number
 	}
 	| {
 		type: ActionType.GET_SUMMARY
@@ -28,20 +28,20 @@ export type Action =
 	}
 	| {
 		type: ActionType.GET_SUMMARY_SUCCEEDED
-		oSummary: SharedTypes.Summary
+		summary: SharedTypes.Summary
 	}
 	| {
 		type: ActionType.GET_SUMMARY_FAILED
 	}
 	| {
 		type: ActionType.CHANGE_MONTH
-		bBackwards: boolean
-		oSummary: SharedTypes.Summary | null
+		backwards: boolean
+		summary: SharedTypes.Summary | null
 	}
 	| {
 		type: ActionType.CHANGE_SCOPE
-		sScope: SharedTypes.Scope
-		oSummary: SharedTypes.Summary | null
+		scope: SharedTypes.Scope
+		summary: SharedTypes.Summary | null
 	}
 	| {
 		type: ActionType.SET_FILTER
@@ -56,10 +56,10 @@ export const setDates = (initialDate: moment.Moment, endDate: moment.Moment): Ac
 	}
 }
 
-export const setBudget = (nYearlyBudget: number): Action => {
+export const setBudget = (yearlyBudget: number): Action => {
 	return {
 		type: ActionType.SET_BUDGET,
-		nYearlyBudget,
+		yearlyBudget,
 	}
 }
 
@@ -70,10 +70,10 @@ export const getSummary = (): Action => {
 	}
 }
 
-export const getSummarySucceded = (oSummary: SharedTypes.Summary): Action => {
+export const getSummarySucceded = (summary: SharedTypes.Summary): Action => {
 	return {
 		type: ActionType.GET_SUMMARY_SUCCEEDED,
-		oSummary,
+		summary,
 	}
 }
 
@@ -83,19 +83,19 @@ export const getSummaryFailed = (): Action => {
 	}
 }
 
-export const changeMonth = (bBackwards: boolean): Action => {
+export const changeMonth = (backwards: boolean): Action => {
 	return {
 		type: ActionType.CHANGE_MONTH,
-		bBackwards,
-		oSummary: null,
+		backwards,
+		summary: null,
 	}
 }
 
-export const changeScope = (sScope: SharedTypes.Scope): Action => {
+export const changeScope = (scope: SharedTypes.Scope): Action => {
 	return {
 		type: ActionType.CHANGE_SCOPE,
-		sScope,
-		oSummary: null,
+		scope,
+		summary: null,
 	}
 }
 

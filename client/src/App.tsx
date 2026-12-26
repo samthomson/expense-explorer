@@ -27,47 +27,47 @@ import { Store } from 'src/redux/store'
 import './../node_modules/semantic-ui-css/semantic.min.css'
 
 interface IAppProps {
-	nYearlyBudget?: number
+	yearlyBudget?: number
 	initialDate: moment.Moment
 	endDate: moment.Moment 
 	filter: Filter | null
-	oSummary: Summary | null
-	bSummaryFailed: boolean
-	sScope: SharedTypes.Scope
-	changeMonth: (bBackwards: boolean) => void
-	changeScope: (sScope: string) => void
+	summary: Summary | null
+	summaryFailed: boolean
+	scope: SharedTypes.Scope
+	changeMonth: (backwards: boolean) => void
+	changeScope: (scope: string) => void
 	getSummary: () => void
-	setBudget: (fYearlyBudget: number) => void
-	setFilter: (oSummary: Filter | null) => void
+	setBudget: (yearlyBudget: number) => void
+	setFilter: (filter: Filter | null) => void
 }
 
-const App: React.StatelessComponent<IAppProps> = ({initialDate, endDate, filter, oSummary, bSummaryFailed, sScope, nYearlyBudget, changeMonth, changeScope, getSummary, setBudget, setFilter}) => {
+const App: React.StatelessComponent<IAppProps> = ({initialDate, endDate, filter, summary, summaryFailed, scope, yearlyBudget, changeMonth, changeScope, getSummary, setBudget, setFilter}) => {
 	
 	
 	
 
 
-	const eChangeMonth = (bBackwards: boolean) => {
-		changeMonth(bBackwards)
+	const handleChangeMonth = (backwards: boolean) => {
+		changeMonth(backwards)
 		getSummary()
 	}
 
-	const eChangeScope = (newScope: SharedTypes.Scope) => {
+	const handleChangeScope = (newScope: SharedTypes.Scope) => {
 		changeScope(newScope)
 		getSummary()
 	}
 
-	const eChangeBudget = (fBudget: number) => {
-		setBudget(fBudget)
+	const handleChangeBudget = (budget: number) => {
+		setBudget(budget)
 		getSummary()
 	}
 
-	const eSetFilter = (term: string, match: string) => {
+	const handleSetFilter = (term: string, match: string) => {
 		setFilter({ term, match })
 		getSummary()
 	}
 
-	const eRemoveFilter = () => {
+	const handleRemoveFilter = () => {
 		setFilter(null)
 		getSummary()
 	}
@@ -79,21 +79,21 @@ const App: React.StatelessComponent<IAppProps> = ({initialDate, endDate, filter,
 		<div className="ui grid">
 			<div className="three column row">
 				<div className="column">
-					<ScopeInput scope={sScope} changeScope={(newScope: SharedTypes.Scope) => eChangeScope(newScope)} />
-					{sScope === 'custom' && <DateEntry />}
+					<ScopeInput scope={scope} changeScope={(newScope: SharedTypes.Scope) => handleChangeScope(newScope)} />
+					{scope === 'custom' && <DateEntry />}
 				</div>
 				<div className="column centered-text">
-					<ScopedTitle initialDate={initialDate} endDate={endDate} sScope={sScope} filter={filter} removeFilter={() => eRemoveFilter()} />
+					<ScopedTitle initialDate={initialDate} endDate={endDate} scope={scope} filter={filter} removeFilter={() => handleRemoveFilter()} />
 				</div>
 				<div className="column">
-					{sScope !== 'custom' && <ScopeNavigation navigate={eChangeMonth} />}
+					{scope !== 'custom' && <ScopeNavigation navigate={handleChangeMonth} />}
 				</div>
 			</div>
 		</div>
 	)
 
-	if (!oSummary) {
-		const sStatusMessage = bSummaryFailed
+	if (!summary) {
+		const statusMessage = summaryFailed
 			? 'failed to load expenses - is the server running? (docker compose logs server)'
 			: 'loading...'
 		return (
@@ -101,7 +101,7 @@ const App: React.StatelessComponent<IAppProps> = ({initialDate, endDate, filter,
 				<h1>expense explorer</h1>
 				{header}
 				<br />
-				<h2 className="centered-text">{sStatusMessage}</h2>
+				<h2 className="centered-text">{statusMessage}</h2>
 			</div>
 		)
 	}
@@ -112,7 +112,7 @@ const App: React.StatelessComponent<IAppProps> = ({initialDate, endDate, filter,
 		spendingOverTime,
 		expenses,
 		totalExpenditure,
-	}: Summary = oSummary
+	}: Summary = summary
 
 	return (
 		<div className="App ui container">
@@ -120,28 +120,28 @@ const App: React.StatelessComponent<IAppProps> = ({initialDate, endDate, filter,
 			{header}
 
 			{/* render expenses for current date */}
-			{!!totalExpenditure && totalExpenditure > 0 && spendingOverTime && spendingByCategory && spendingBySubcategory && expenses && oSummary.averagePerUnit && (
+			{!!totalExpenditure && totalExpenditure > 0 && spendingOverTime && spendingByCategory && spendingBySubcategory && expenses && summary.averagePerUnit && (
 				<div>
 					<br />
-					<SpendingSummary oSummary={oSummary} nYearlyBudget={nYearlyBudget} scope={sScope} initialDate={initialDate} setBudget={eChangeBudget} />
-					<SpendingOverTime initialDate={initialDate} scope={sScope} summary={oSummary} timeunits={spendingOverTime} />
+					<SpendingSummary summary={summary} yearlyBudget={yearlyBudget} scope={scope} initialDate={initialDate} setBudget={handleChangeBudget} />
+					<SpendingOverTime initialDate={initialDate} scope={scope} summary={summary} timeunits={spendingOverTime} />
 					<br />
 					<CategoryExpenses
 						categories={spendingByCategory}
-						eSetFilter={eSetFilter}
-						sCategoryName={'Category'}
+						onSetFilter={handleSetFilter}
+						categoryName={'Category'}
 					/>
 					<br />
 					<CategoryExpenses
 						categories={spendingBySubcategory}
-						eSetFilter={eSetFilter}
-						sCategoryName={'Subcategory'}
+						onSetFilter={handleSetFilter}
+						categoryName={'Subcategory'}
 					/>
 					<br />
 					<div>
 						<h3>Expenses</h3>
 						<ExpenseTable
-							eSetFilter={eSetFilter}
+							onSetFilter={handleSetFilter}
 							expenses={expenses}
 						/>
 					</div>
@@ -161,23 +161,23 @@ const App: React.StatelessComponent<IAppProps> = ({initialDate, endDate, filter,
 }
 
 const mapStateToProps = (state: Store.App) => {
-	const { initialDate, endDate, filter, oSummary, bSummaryFailed, sScope, nYearlyBudget } = state
+	const { initialDate, endDate, filter, summary, summaryFailed, scope, yearlyBudget } = state
 	return {
 		initialDate,
 		filter,
-		oSummary,
-		bSummaryFailed,
-		sScope,
-		nYearlyBudget,
+		summary,
+		summaryFailed,
+		scope,
+		yearlyBudget,
 		endDate
 	}
 }
 
 const mapDispatchToProps = (dispatch: React.Dispatch<Action>) => ({
-	changeMonth: (bBackwards: boolean) => dispatch(changeMonthAction(bBackwards)),
-	changeScope: (sScope: SharedTypes.Scope) => dispatch(changeScopeAction(sScope)),
+	changeMonth: (backwards: boolean) => dispatch(changeMonthAction(backwards)),
+	changeScope: (scope: SharedTypes.Scope) => dispatch(changeScopeAction(scope)),
 	getSummary: () => dispatch(getSummaryAction()),
-	setBudget: (fYearlyBudget: number) => dispatch(setBudgetAction(fYearlyBudget)),
+	setBudget: (yearlyBudget: number) => dispatch(setBudgetAction(yearlyBudget)),
 	setFilter: (filter: Filter) => dispatch(setFilterAction(filter)),
 })
 

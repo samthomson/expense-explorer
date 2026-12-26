@@ -11,7 +11,7 @@ const main = async () => {
 	// get path of dir to import
 	const importDir = path.resolve(path.dirname(__filename), 'data')
 	// exports are one csv per year (re-exports overwrite the same file): import them all
-	const filesPaths: string[] = fs.readdirSync(importDir).filter(sPath => sPath.endsWith('.csv'))
+	const filesPaths: string[] = fs.readdirSync(importDir).filter(fileName => fileName.endsWith('.csv'))
 
 	if (filesPaths.length < 1) {
 		throw new Error(`no csv files found in ${importDir}`)
@@ -20,9 +20,9 @@ const main = async () => {
 
 	let results: IElasticExpenseDocument[] = []
 
-	for (const sPath of filesPaths) {
-		console.log(`reading ${sPath}`)
-		results = results.concat(await readInFile(path.resolve(importDir, sPath)))
+	for (const fileName of filesPaths) {
+		console.log(`reading ${fileName}`)
+		results = results.concat(await readInFile(path.resolve(importDir, fileName)))
 	}
 
 	// overlapping yearly exports can repeat expenses - dedupe by ID
@@ -68,9 +68,9 @@ const main = async () => {
 	}
 
 	// try {
-	// 	const oFetchedMapping = await client.indices.getMapping()
+	// 	const fetchedMapping = await client.indices.getMapping()
 	// 	// @ts-ignore
-	// 	let expenseObjectMapping = oFetchedMapping.body['expense-explorer-index'].mappings
+	// 	let expenseObjectMapping = fetchedMapping.body['expense-explorer-index'].mappings
 	// 	// console.log(expenseObjectMapping)
 	// 	// console.log('\n\initialDate: ', expenseObjectMapping.expense.properties.Date.type, '\n\n')
 	// } catch (err) {

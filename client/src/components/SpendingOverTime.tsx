@@ -37,28 +37,28 @@ const SpendingOverTime: React.StatelessComponent<IProps> = ({
 		},
 	}
 
-	const afSpendingOverTime: number[] = timeunits.map(oP =>
-		Number(oP.total),
+	const spendingTotals: number[] = timeunits.map(unit =>
+		Number(unit.total),
 	)
-	const dataLabels = timeunits.map(oP => {
+	const dataLabels = timeunits.map(unit => {
 		// make nice date rendered label
 		if (scope === 'month') {
 			// create from currently selected date so that we can correctly render the number of that months days on the x axis
 			return moment(initialDate) 
-				.date(Number(oP.date))
+				.date(Number(unit.date))
 				.format('Do')
 		}
 		if (scope === 'year') {
 			// a year only ever has 12 months..
 			return moment() 
-				.month(Number(oP.date) - 1)
+				.month(Number(unit.date) - 1)
 				.format('MMM')
 		}
 		// custom
-		return moment(oP.date, 'MM/DD/Y').format('DD/MM/YY')
+		return moment(unit.date, 'MM/DD/Y').format('DD/MM/YY')
 	})
 
-	const aDataSets = [
+	const datasets = [
 		{
 			label: 'Spending over time',
 			fillColor: 'rgba(151,187,205,0.2)',
@@ -67,17 +67,17 @@ const SpendingOverTime: React.StatelessComponent<IProps> = ({
 			pointStrokeColor: '#fff',
 			pointHighlightFill: '#fff',
 			pointHighlightStroke: 'rgba(151,187,205,1)',
-			data: afSpendingOverTime,
+			data: spendingTotals,
 		},
 	]
 
 	if (summary.projectedSpendingOverTime) {
 		// render projection data too
-		const afSpendingProjection = summary.projectedSpendingOverTime.map(
-			oItem => Number(oItem.total.toFixed(2)),
+		const projectionTotals = summary.projectedSpendingOverTime.map(
+			item => Number(item.total.toFixed(2)),
 		)
 
-		aDataSets.push({
+		datasets.push({
 			label: 'Projected Spending',
 			fillColor: 'rgba(220,220,220,0.2)',
 			strokeColor: 'rgba(220,220,220,1)',
@@ -85,17 +85,17 @@ const SpendingOverTime: React.StatelessComponent<IProps> = ({
 			pointStrokeColor: '#fff',
 			pointHighlightFill: '#fff',
 			pointHighlightStroke: 'rgba(220,220,220,1)',
-			data: afSpendingProjection,
+			data: projectionTotals,
 		})
 
-		// console.log(afSpendingProjection)
+		// console.log(projectionTotals)
 		// and if they have a target adjusted forecast
 		if (summary.prospectiveBudgetForForecast) {
 			// render projection data too
-			// const afAdjustedProjection = this.props.oSummary.projectedSpendingOverTime.map(oItem => this.props.oSummary.prospectiveBudgetForForecast)
-			// console.log(afAdjustedProjection)
+			// const adjustedProjection = this.props.summary.projectedSpendingOverTime.map(item => this.props.summary.prospectiveBudgetForForecast)
+			// console.log(adjustedProjection)
 			// not working :(
-			// aDataSets.push(
+			// datasets.push(
 			// 	{
 			// 		label: "Adjusted budget",
 			// 		fillColor: "rgba(50,50,50,0.2)",
@@ -104,7 +104,7 @@ const SpendingOverTime: React.StatelessComponent<IProps> = ({
 			// 		pointStrokeColor: "#fff",
 			// 		pointHighlightFill: "#fff",
 			// 		pointHighlightStroke: "rgba(50,50,50,1)",
-			// 		data: afAdjustedProjection,
+			// 		data: adjustedProjection,
 			// 	}
 			// )
 		}
@@ -112,7 +112,7 @@ const SpendingOverTime: React.StatelessComponent<IProps> = ({
 
 	const chartData = {
 		labels: dataLabels,
-		datasets: aDataSets,
+		datasets,
 	}
 
 	return (

@@ -5,15 +5,15 @@ import * as moment from 'moment'
 export const search = async () => {
 
 	const client = new ElasticClient({ node: 'http://elasticsearch:9200' })
-	const sIndex: string = String(process.env.ELASTIC_INDEX)
+	const index: string = String(process.env.ELASTIC_INDEX)
 
 	const scope: string = 'month'
 	const queriedDate = moment()
-	const sScopePeriod: any = (scope === 'month') ? 'month' : 'year'
-	const lowerDateRange = queriedDate.startOf(sScopePeriod).format('DD/MM/Y')
-	const upperDateRange = queriedDate.endOf(sScopePeriod).format('DD/MM/Y')
+	const scopePeriod: any = (scope === 'month') ? 'month' : 'year'
+	const lowerDateRange = queriedDate.startOf(scopePeriod).format('DD/MM/Y')
+	const upperDateRange = queriedDate.endOf(scopePeriod).format('DD/MM/Y')
 
-	const oQuery = {
+	const query = {
 		index: process.env.ELASTIC_INDEX,
 		body: {
 			query: {
@@ -47,7 +47,7 @@ export const search = async () => {
 	}
 
 	const util = require('util')
-	const result = await client.search(oQuery).catch((err: any) => console.log(util.inspect(err, { showHidden: false, depth: null })))
+	const result = await client.search(query).catch((err: any) => console.log(util.inspect(err, { showHidden: false, depth: null })))
 
 
 

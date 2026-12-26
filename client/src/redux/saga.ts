@@ -18,9 +18,9 @@ const client = new ApolloClient({
 
 export const getIDate = (state: Store.App) => state.initialDate
 const getEndDate = (state: Store.App) => state.endDate
-export const getScope = (state: Store.App) => state.sScope
+export const getScope = (state: Store.App) => state.scope
 export const getFilter = (state: Store.App) => state.filter
-export const getBudget = (state: Store.App) => state.nYearlyBudget
+export const getBudget = (state: Store.App) => state.yearlyBudget
 
 
 // worker Saga: will be fired on USER_FETCH_REQUESTED actions

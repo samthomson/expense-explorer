@@ -5,11 +5,11 @@ import { Store } from './store'
 const initialState: Store.App = {
 	initialDate: moment(),
 	endDate: moment().add(1, 'days'),
-	oSummary: null,
-	bSummaryFailed: false,
+	summary: null,
+	summaryFailed: false,
 	filter: null,
-	sScope: 'month',
-	nYearlyBudget: undefined,
+	scope: 'month',
+	yearlyBudget: undefined,
 }
 
 export function appReducers(
@@ -22,12 +22,12 @@ export function appReducers(
 				...state,
 				initialDate: action.initialDate,
 				endDate: action.endDate,
-				oSummary: null,
+				summary: null,
 			}
 		case ActionType.SET_BUDGET:
 			return {
 				...state,
-				nYearlyBudget: action.nYearlyBudget,
+				yearlyBudget: action.yearlyBudget,
 			}
 		case ActionType.SET_FILTER:
 			return {
@@ -35,45 +35,45 @@ export function appReducers(
 				filter: action.filter,
 			}
 		case ActionType.CHANGE_MONTH:
-			const { bBackwards } = action
-			const { initialDate, sScope } = state
+			const { backwards } = action
+			const { initialDate, scope } = state
 
-			let oDate = initialDate.clone()
+			let date = initialDate.clone()
 			// custom ranges are edited via the date inputs, not navigated
-			const sOffsetUnit = sScope === 'year' ? 'years' : 'months'
+			const offsetUnit = scope === 'year' ? 'years' : 'months'
 
-			oDate = bBackwards
-				? oDate.subtract(1, sOffsetUnit)
-				: oDate.add(1, sOffsetUnit)
+			date = backwards
+				? date.subtract(1, offsetUnit)
+				: date.add(1, offsetUnit)
 
 			return {
 				...state,
-				initialDate: oDate,
-				oSummary: null,
+				initialDate: date,
+				summary: null,
 			}
 		case ActionType.CHANGE_SCOPE:
 			return {
 				...state,
-				sScope: action.sScope,
-				oSummary: action.oSummary,
+				scope: action.scope,
+				summary: action.summary,
 			}
 		case ActionType.GET_SUMMARY:
 			// a new request clears any previous failure
 			return {
 				...state,
-				bSummaryFailed: false,
+				summaryFailed: false,
 			}
 		case ActionType.GET_SUMMARY_SUCCEEDED:
 			return {
 				...state,
-				oSummary: action.oSummary,
-				bSummaryFailed: false,
+				summary: action.summary,
+				summaryFailed: false,
 			}
 		case ActionType.GET_SUMMARY_FAILED:
 			return {
 				...state,
-				oSummary: null,
-				bSummaryFailed: true,
+				summary: null,
+				summaryFailed: true,
 			}
 	}
 

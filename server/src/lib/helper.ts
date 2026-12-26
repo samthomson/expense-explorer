@@ -1,16 +1,16 @@
-export const mode = (aNumbersToFindModeOf: number[]): number[] => {
+export const mode = (numbers: number[]): number[] => {
 	if (
-		aNumbersToFindModeOf.filter(
+		numbers.filter(
 			(x: number, index: number) =>
-				aNumbersToFindModeOf.indexOf(x) == index,
-		).length == aNumbersToFindModeOf.length
+				numbers.indexOf(x) == index,
+		).length == numbers.length
 	)
-		return aNumbersToFindModeOf
+		return numbers
 	else {
-		const sortedValues = aNumbersToFindModeOf.sort((x: number, index: number) => x - index)
+		const sortedValues = numbers.sort((x: number, index: number) => x - index)
 
 		const someNulledValues = sortedValues.map((x: number, index: number) =>
-			aNumbersToFindModeOf.indexOf(x) !== index ? x : null,
+			numbers.indexOf(x) !== index ? x : null,
 		)
 		const numericOnly: number[] = someNulledValues.filter((x: number | null) => x !== null) as number[]
 
@@ -19,16 +19,16 @@ export const mode = (aNumbersToFindModeOf: number[]): number[] => {
 	}
 }
 
-export const median = (afValues: number[]): number => {
-	if (afValues.length === 0) return 0
+export const median = (values: number[]): number => {
+	if (values.length === 0) return 0
 
-	afValues.sort((a, b) => {
+	values.sort((a, b) => {
 		return a - b
 	})
 
-	const half = Math.floor(afValues.length / 2)
+	const half = Math.floor(values.length / 2)
 
-	if (afValues.length % 2) return afValues[half]
+	if (values.length % 2) return values[half]
 
-	return (afValues[half - 1] + afValues[half]) / 2
+	return (values[half - 1] + values[half]) / 2
 }

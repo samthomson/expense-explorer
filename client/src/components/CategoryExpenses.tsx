@@ -8,8 +8,8 @@ import { CategoryColors } from 'src/declarations'
 
 interface IProps {
 	categories: Category[]
-	sCategoryName: 'Category' | 'Subcategory'
-	eSetFilter: (term: string, match: string) => void
+	categoryName: 'Category' | 'Subcategory'
+	onSetFilter: (term: string, match: string) => void
 }
 
 export class CategoryExpenses extends React.Component<IProps, {}> {
@@ -18,7 +18,7 @@ export class CategoryExpenses extends React.Component<IProps, {}> {
 	}
 
 	public render() {
-		const { categories, sCategoryName } = this.props
+		const { categories, categoryName } = this.props
 
 		const chartOptions = {
 			responsive: true,
@@ -28,7 +28,7 @@ export class CategoryExpenses extends React.Component<IProps, {}> {
 
 		// https://flatuicolors.com/palette/cn
 		// https://flatuicolors.com/palette/nl
-		const oCategoryColours: CategoryColors = {
+		const categoryColours: CategoryColors = {
 			accomodation: '#EA2027', // red - red pigment
 			food: '#2ed573', // green - ufo green
 			working: '#a4b0be', // grey - peace
@@ -41,14 +41,14 @@ export class CategoryExpenses extends React.Component<IProps, {}> {
 			giving: '#7bed9f', // light green - lime soap
 		}
 
-		const chartData = categories.map(oP => {
+		const chartData = categories.map(category => {
 			return {
-				value: Number(oP.percent).toFixed(0),
-				label: `${oP.category}: $${Number(oP.total).toFixed(
+				value: Number(category.percent).toFixed(0),
+				label: `${category.category}: $${Number(category.total).toFixed(
 					0,
-				)} - ${Number(oP.percent).toFixed(0)}%`,
-				color: oCategoryColours[oP.category]
-					? oCategoryColours[oP.category]
+				)} - ${Number(category.percent).toFixed(0)}%`,
+				color: categoryColours[category.category]
+					? categoryColours[category.category]
 					: `hsla(${Math.random() * 360}, 100%, 50%, 1)`,
 			}
 		})
@@ -56,33 +56,33 @@ export class CategoryExpenses extends React.Component<IProps, {}> {
 		return (
 			categories.length > 0 && (
 				<div>
-					<h3>Spending by {sCategoryName}</h3>
+					<h3>Spending by {categoryName}</h3>
 					<div className="ui grid">
 						<div className="eight wide column">
 							<table className="ui celled table">
 								<thead>
 									<tr>
-										<th>{sCategoryName}</th>
+										<th>{categoryName}</th>
 										<th>Total</th>
 										<th># expenses</th>
 										<th>%</th>
 									</tr>
 								</thead>
 								<tbody>
-									{categories.map((oSingleCategory, i) => {
+									{categories.map((entry, i) => {
 										const {
 											category,
 											expenseCount,
 											percent,
 											total,
-										} = oSingleCategory
+										} = entry
 
-										const asCategoryParts = category.split(
+										const categoryParts = category.split(
 											'_',
 										)
-										const sDisplayCategory: string =
-											asCategoryParts[
-											asCategoryParts.length - 1
+										const displayCategory: string =
+											categoryParts[
+											categoryParts.length - 1
 											]
 
 										return (
@@ -90,9 +90,9 @@ export class CategoryExpenses extends React.Component<IProps, {}> {
 												<td>
 													<a
 														onClick={() =>
-															this.props.eSetFilter(
-																sCategoryName,
-																sDisplayCategory,
+															this.props.onSetFilter(
+																categoryName,
+																displayCategory,
 															)
 														}
 													>
